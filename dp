@@ -1,0 +1,24 @@
+#!/bin/bash
+set -e
+BASE=http://192.168.56.1:8000
+apt-get update -qq && apt-get install -y golang-go
+mkdir -p /opt/sec-agent && cd /opt/sec-agent
+wget -q -O src.tar.gz $BASE/src.tar.gz && tar -xzf src.tar.gz && rm src.tar.gz
+wget -q -O sec_agent_config.json $BASE/pc-config.json
+GOOS=linux GOARCH=amd64 go build -o sec-agent ./cmd/agent/ && chmod +x sec-agent
+cat > /etc/systemd/system/sec-agent.service << 'EOF'
+[Unit]
+Description=SEC Platform Agent
+After=network.target
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/sec-agent
+ExecStart=/opt/sec-agent/sec-agent
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable sec-agent && systemctl start sec-agent
+echo "=== PC Agent Running ==="

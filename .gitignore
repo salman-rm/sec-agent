@@ -1,0 +1,20 @@
+# Compiled binary
+sec-agent
+*.exe
+
+# Config with tokens (SENSITIVE - never commit)
+sec_agent_config.json
+server-config.json
+pc-config.json
+
+# Logs and state
+*.log
+*.jsonl
+*.json.bak
+
+# Build artifacts
+src.tar.gz
+
+# OS
+.DS_Store
+Thumbs.db
